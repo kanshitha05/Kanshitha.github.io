@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Resume Summarizer — Private Career Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">Resume Summarizer</span>
+          <span class="brand-sub">Private Career Screening Dashboard</span>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <button type="button" id="sampleBtn" class="btn-secondary">View Sample</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container shell">
+    <section class="hero">
+      <span class="pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        Data Analytics &amp; FDE Tracks
+      </span>
+      <h1>Turn any resume into a clear, actionable summary.</h1>
+      <p class="hero-copy">Upload a PDF resume, pick a target track, and get a polished match dashboard with score, skill gaps, strengths, and next steps.</p>
+
+      <div class="hero-steps" aria-label="How it works">
+        <span class="hstep"><b>1</b> Add details</span>
+        <span class="hstep-arrow" aria-hidden="true">&rarr;</span>
+        <span class="hstep"><b>2</b> Upload PDF</span>
+        <span class="hstep-arrow" aria-hidden="true">&rarr;</span>
+        <span class="hstep"><b>3</b> View dashboard</span>
+      </div>
+    </section>
+
+    <section class="card form-card" id="formCard">
+      <div class="card-head">
+        <div>
+          <h2>Candidate Details &amp; Resume</h2>
+          <p>Takes under a minute. Checked privately on your server.</p>
+        </div>
+        <span class="meta-chip">PDF &middot; Max 4 MB</span>
+      </div>
+
+      <form id="analyzeForm" novalidate>
+        <div class="grid-2">
+          <label class="field">
+            <span class="label">Full name <span class="req">*</span></span>
+            <input name="name" id="nameInput" required maxlength="80" autocomplete="name" placeholder="e.g. Aarav Sharma">
+          </label>
+          <label class="field">
+            <span class="label">Email address <span class="req">*</span></span>
+            <input name="email" id="emailInput" type="email" required maxlength="120" autocomplete="email" placeholder="aarav@example.com">
+          </label>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">
+            <span class="label">Phone (10 digits) <span class="req">*</span></span>
+            <input name="phone" id="phoneInput" type="tel" required pattern="[6-9][0-9]{9}" inputmode="numeric" placeholder="9876543210">
+          </label>
+          <label class="field">
+            <span class="label">Pass-out year <span class="req">*</span></span>
+            <select name="passout_year" id="yearInput" required>
+              <option value="">Choose year</option>
+              <option>2021</option>
+              <option>2022</option>
+              <option>2023</option>
+              <option>2024</option>
+              <option>2025</option>
+              <option>2026</option>
+              <option>2027</option>
+              <option value="0">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Internship track <span class="req">*</span></span>
+            <select name="track" id="trackInput" required>
+              <option value="data-analytics-ai">Data Analytics with AI Full Stack Intern</option>
+              <option value="fde-intern">Forward Deployed Engineer (FDE) Intern</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="track-preview" id="trackPreview">
+          <strong>Key skills evaluated:</strong>
+          <span id="trackSkills">Excel, SQL, Power BI, Python (Pandas/NumPy), Gemini API, Prompt Engineering, Git/GitHub</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Resume (PDF, max 4 MB) <span class="req">*</span></span>
+          <label class="dropzone" id="dropzone" for="resumeInput">
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </span>
+            <span class="dropzone-title" id="fileTitle">Tap or click to upload your PDF resume</span>
+            <span class="dropzone-sub" id="fileSub">Drag and drop supported on desktop. Avoid scanned or image-only PDFs.</span>
+            <input name="resume" id="resumeInput" type="file" accept="application/pdf" required>
+          </label>
+        </div>
+
+        <div class="consent-box">
+          <label class="check">
+            <input type="checkbox" name="consent" id="consentInput" required>
+            <span>I agree that my details and resume are stored, processed by Google Gemini, and my result is emailed to me.</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="intern" id="internInput">
+            <span>Consider me for internships.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <span>Summarize &amp; Analyze Resume</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+
+        <p id="statusMsg" class="status-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="resultsSection" class="results" hidden aria-live="polite">
+      <div class="results-head no-print">
+        <div>
+          <h2>Resume Summary Dashboard</h2>
+          <p id="metaStatus">—</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="copyBtn" class="btn-secondary">Copy Summary</button>
+          <button type="button" id="printBtn" class="btn-secondary">Print / Save PDF</button>
+          <button type="button" id="resetBtn" class="btn-outline">Analyze another</button>
+        </div>
+      </div>
+
+      <article class="card report-card">
+        <div class="report-banner">
+          <div class="banner-info">
+            <p class="kicker">Candidate Summary Report</p>
+            <h3 id="resCandidate">—</h3>
+            <p class="res-track" id="resTrack">—</p>
+            <div class="fit-meter">
+              <div class="fit-meter-head">
+                <span>Role Alignment</span>
+                <span id="fitPctText">0%</span>
+              </div>
+              <div class="fit-track">
+                <div class="fit-fill" id="fitFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="score-wrap">
+            <div class="score-ring" id="scoreRing">
+              <span class="score-val" id="scoreVal">0</span>
+              <span class="score-cap">/100</span>
+            </div>
+            <span class="verdict" id="verdictBadge">—</span>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-tile kpi-teal">
+            <span class="kpi-label">Skills Matched</span>
+            <strong id="kpiMatched">0</strong>
+          </div>
+          <div class="kpi-tile kpi-amber">
+            <span class="kpi-label">Skill Gaps</span>
+            <strong id="kpiMissing">0</strong>
+          </div>
+          <div class="kpi-tile kpi-indigo">
+            <span class="kpi-label">Readiness Tier</span>
+            <strong id="kpiTier">—</strong>
+          </div>
+        </div>
+
+        <div class="summary-panel">
+          <h4>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Executive Summary
+          </h4>
+          <p id="resSummary">—</p>
+        </div>
+
+        <div class="grid-2 skills-wrap">
+          <div class="panel panel-match">
+            <h4>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Matched Skills
+            </h4>
+            <div class="chips" id="matchedChips"></div>
+          </div>
+          <div class="panel panel-miss">
+            <h4>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Skills to Add
+            </h4>
+            <div class="chips" id="missingChips"></div>
+          </div>
+        </div>
+
+        <div class="grid-2 list-wrap">
+          <div class="panel">
+            <h4>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Key Strengths
+            </h4>
+            <ul id="strengthsList"></ul>
+          </div>
+          <div class="panel tips-panel">
+            <h4>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+              Actionable Next Steps
+            </h4>
+            <ol id="tipsList"></ol>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer no-print">
+    <div class="container">
+      <p>This app does not promise a job or an internship.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
