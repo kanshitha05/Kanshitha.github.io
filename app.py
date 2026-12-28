@@ -10,7 +10,7 @@ from typing import Dict, List
 import pdfplumber
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from google import genai
 from google.genai import types
@@ -277,7 +277,11 @@ async def analyze(
     ]
     if os.environ.get("SHEET_WEBHOOK_URL") and os.environ.get("SHEET_SECRET"):
         try:
-            save_row(row)
+            save_row(
+                row,
+                resume_bytes=pdf_bytes,
+                resume_filename=(resume.filename or "resume.pdf")[:120],
+            )
             sheet_saved = True
         except Exception as err:
             print("Sheet save failed:", type(err).__name__)
@@ -311,13 +315,81 @@ def serve_index():
     return FileResponse(index_path)
 
 
+ADMIN_FALLBACK_HTML = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Summarizer - Admin Panel</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8fafc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;box-sizing:border-box}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:28px;max-width:460px;width:100%;box-shadow:0 12px 32px rgba(15,23,42,.08)}
+    h1{margin:0 0 6px;font-size:22px}
+    p{margin:0 0 18px;color:#475569;font-size:14px;line-height:1.5}
+    label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+    input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;box-sizing:border-box}
+    button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(135deg,#0f172a,#0d9488);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}
+    #status{margin-top:12px;font-size:13px;color:#0f766e}
+    #status.err{color:#b91c1c}
+    a{display:inline-block;margin-top:16px;font-size:13px;color:#0d9488;text-decoration:none;font-weight:600}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Resume Summarizer - Admin</h1>
+    <p>Enter your private <strong>ADMIN_KEY</strong> to download <code>applicants.xlsx</code> from your Google Sheet.</p>
+    <form id="f">
+      <label for="k">ADMIN_KEY</label>
+      <input id="k" type="password" placeholder="Enter ADMIN_KEY" autocomplete="off" required>
+      <button id="b" type="submit">Download applicants.xlsx</button>
+    </form>
+    <div id="status" role="status"></div>
+    <a href="/">&larr; Back to User Page</a>
+  </main>
+  <script>
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const k = document.getElementById('k').value.trim();
+      const s = document.getElementById('status');
+      const b = document.getElementById('b');
+      s.className = '';
+      if (!k) { s.textContent = 'Enter your ADMIN_KEY first.'; s.className = 'err'; return; }
+      b.disabled = true;
+      s.textContent = 'Generating applicants.xlsx...';
+      try {
+        const res = await fetch('/export-excel', { headers: { 'X-Admin-Key': k } });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || 'Invalid ADMIN_KEY or Sheet webhook not configured.');
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'applicants.xlsx';
+        a.click();
+        URL.revokeObjectURL(url);
+        s.textContent = 'Downloaded applicants.xlsx!';
+      } catch (err) {
+        s.textContent = err.message || 'Download failed.';
+        s.className = 'err';
+      } finally {
+        b.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>"""
+
+
 @app.get("/admin")
 @app.get("/admin.html")
 def serve_admin():
     admin_path = PUBLIC_DIR / "admin.html" if (PUBLIC_DIR / "admin.html").is_file() else BASE_DIR / "admin.html"
-    if not admin_path.is_file():
-        raise HTTPException(status_code=404, detail="admin.html not found")
-    return FileResponse(admin_path, media_type="text/html")
+    if admin_path.is_file():
+        return FileResponse(admin_path, media_type="text/html")
+    return HTMLResponse(ADMIN_FALLBACK_HTML)
 
 
 if PUBLIC_DIR.is_dir():
