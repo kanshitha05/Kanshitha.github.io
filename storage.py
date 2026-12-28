@@ -43,9 +43,15 @@ def sheet_call(payload: dict) -> dict:
     return data
 
 
-def save_row(row: list) -> None:
-    """Append a single submission row to Google Sheets."""
-    sheet_call({"action": "append", "row": row})
+def save_row(row: list, resume_bytes: bytes | None = None, resume_filename: str = "resume.pdf") -> dict:
+    """Append a single submission row to Google Sheets and optionally store the PDF in Drive."""
+    import base64
+
+    payload = {"action": "append", "row": row}
+    if resume_bytes:
+        payload["resume_base64"] = base64.b64encode(resume_bytes).decode("ascii")
+        payload["resume_filename"] = resume_filename
+    return sheet_call(payload)
 
 
 def export_excel(x_admin_key: str = Header("")):
