@@ -56,11 +56,17 @@ def save_row(row: list, resume_bytes: bytes | None = None, resume_filename: str 
 
 def export_excel(x_admin_key: str = Header("")):
     """Build applicants.xlsx in memory (Vercel-safe) behind X-Admin-Key."""
-    key = os.environ.get("ADMIN_KEY", "")
-    if not key or not secrets.compare_digest(x_admin_key.encode(), key.encode()):
+    key = os.environ.get("ADMIN_KEY", "").strip()
+    if not key or not secrets.compare_digest(x_admin_key.strip().encode(), key.encode()):
         raise HTTPException(status_code=401, detail="Admin key required")
 
-    rows = sheet_call({"action": "list"}).get("rows", [])
+    try:
+        rows = sheet_call({"action": "list"}).get("rows", [])
+    except Exception as err:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Google Sheet webhook error: {err}",
+        )
     if not rows:
         rows = [HEADERS]
 
