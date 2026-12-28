@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Resume Summarizer — Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">Resume Summarizer</span>
+          <span class="brand-sub">Private Admin Panel</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a href="/" class="btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;">Open User Page</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container shell">
+    <section class="hero">
+      <span class="pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        Owner Access Only
+      </span>
+      <h1>Download Candidate Submissions</h1>
+      <p class="hero-copy">Enter your private <code>ADMIN_KEY</code> to generate and download <code>applicants.xlsx</code> directly from your connected Google Sheet.</p>
+    </section>
+
+    <section class="card form-card" style="max-width:640px;margin:0 auto;">
+      <div class="card-head">
+        <div>
+          <h2>Admin Excel Export</h2>
+          <p>Your key is sent securely in the <code>X-Admin-Key</code> request header—never stored or shown in the URL.</p>
+        </div>
+        <span class="meta-chip">XLSX &middot; 15 Columns</span>
+      </div>
+
+      <form id="adminForm" novalidate>
+        <label class="field">
+          <span class="label">ADMIN_KEY <span class="req">*</span></span>
+          <input type="password" id="adminKeyInput" placeholder="Enter your ADMIN_KEY" autocomplete="off" required>
+        </label>
+
+        <button type="submit" class="btn-primary" id="downloadBtn" style="margin-top:16px;">
+          <span>Download applicants.xlsx</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+
+        <p id="adminStatus" class="status-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Keep this page link private. Do not share your ADMIN_KEY.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById("adminForm");
+      const keyInput = document.getElementById("adminKeyInput");
+      const btn = document.getElementById("downloadBtn");
+      const statusEl = document.getElementById("adminStatus");
+
+      function setStatus(msg, isError) {
+        statusEl.textContent = msg;
+        statusEl.classList.toggle("error", Boolean(isError));
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const key = keyInput.value.trim();
+        if (!key) {
+          setStatus("Please enter your ADMIN_KEY first.", true);
+          return;
+        }
+        btn.disabled = true;
+        setStatus("Generating applicants.xlsx...");
+        try {
+          const res = await fetch("/export-excel", {
+            headers: { "X-Admin-Key": key }
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "Invalid ADMIN_KEY or Google Sheet webhook error.");
+          }
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "applicants.xlsx";
+          a.click();
+          URL.revokeObjectURL(url);
+          setStatus("Downloaded applicants.xlsx!");
+        } catch (err) {
+          setStatus(err.message || "Download failed. Please try again.", true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

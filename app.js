@@ -225,9 +225,18 @@
         method: "POST",
         body: new FormData(form)
       });
-      const data = await response.json().catch(() => ({}));
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = {};
+      }
       if (!response.ok) {
-        throw new Error(data.detail || "Analysis failed. Please check your inputs and try again.");
+        const fallback = rawText
+          ? `Server error (HTTP ${response.status}): ${rawText.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180)}`
+          : `Analysis failed (HTTP ${response.status}). Please check your inputs and try again.`;
+        throw new Error(data.detail || fallback);
       }
       renderResult(data);
       setStatus(statusMsg, "Done! Scroll down to view your Resume Summary Dashboard.");
