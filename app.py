@@ -311,6 +311,15 @@ def serve_index():
     return FileResponse(index_path)
 
 
+@app.get("/admin")
+@app.get("/admin.html")
+def serve_admin():
+    admin_path = PUBLIC_DIR / "admin.html" if (PUBLIC_DIR / "admin.html").is_file() else BASE_DIR / "admin.html"
+    if not admin_path.is_file():
+        raise HTTPException(status_code=404, detail="admin.html not found")
+    return FileResponse(admin_path, media_type="text/html")
+
+
 if PUBLIC_DIR.is_dir():
     app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="public")
 else:
