@@ -91,10 +91,11 @@
             </select>
           </label>
           <label class="field">
-            <span class="label">Internship track <span class="req">*</span></span>
+            <span class="label">Target track / role <span class="req">*</span></span>
             <select name="track" id="trackInput" required>
               <option value="data-analytics-ai">Data Analytics with AI Full Stack Intern</option>
               <option value="fde-intern">Forward Deployed Engineer (FDE) Intern</option>
+              <option value="custom">Custom Role / Job Description (Any Stream)</option>
             </select>
           </label>
         </div>
@@ -102,6 +103,17 @@
         <div class="track-preview" id="trackPreview">
           <strong>Key skills evaluated:</strong>
           <span id="trackSkills">Excel, SQL, Power BI, Python (Pandas/NumPy), Gemini API, Prompt Engineering, Git/GitHub</span>
+        </div>
+
+        <div id="customRoleBox" class="custom-role-box" hidden>
+          <label class="field">
+            <span class="label">Target role title <span class="req">*</span></span>
+            <input name="custom_role" id="customRoleInput" maxlength="100" placeholder="e.g. Marketing Executive, HR Intern, Java Developer, Finance Analyst">
+          </label>
+          <label class="field" style="margin-top:12px;">
+            <span class="label">Custom job description / skills <span class="req">*</span></span>
+            <textarea name="custom_jd" id="customJdInput" rows="4" maxlength="5000" placeholder="Paste the job description or required skills for any stream (IT, Marketing, Finance, HR, Mechanical, Civil, Design, etc.)..." style="width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;resize:vertical;box-sizing:border-box;"></textarea>
+          </label>
         </div>
 
         <div class="field">

@@ -207,6 +207,8 @@ async def analyze(
     phone: str = Form(...),
     passout_year: str = Form(...),
     track: str = Form(...),
+    custom_role: str = Form(""),
+    custom_jd: str = Form(""),
     consent: str = Form(""),
     intern: str = Form(""),
     resume: UploadFile = File(...),
@@ -221,8 +223,18 @@ async def analyze(
         raise HTTPException(status_code=400, detail="Please enter a valid email address.")
     if not re.match(r"^[6-9]\d{9}$", clean_phone):
         raise HTTPException(status_code=400, detail="Please enter a valid 10-digit Indian mobile number.")
-    if track not in TRACKS:
-        raise HTTPException(status_code=400, detail="Please select a valid internship track.")
+    if track != "custom" and track not in TRACKS:
+        raise HTTPException(status_code=400, detail="Please select a valid track or Custom Role.")
+    if track == "custom":
+        clean_role = " ".join(custom_role.strip().split())[:100]
+        clean_jd = custom_jd.strip()[:5000]
+        if not clean_role:
+            raise HTTPException(status_code=400, detail="Please enter a target role title.")
+        if len(clean_jd) < 20:
+            raise HTTPException(status_code=400, detail="Please paste at least a short job description or list of skills (20+ characters).")
+        track_info = {"label": clean_role, "jd": f"Target Role: {clean_role}\n{clean_jd}"}
+    else:
+        track_info = TRACKS[track]
     if consent.lower() not in ("on", "true", "yes", "1"):
         raise HTTPException(status_code=400, detail="Consent is required before analysis.")
 
@@ -239,7 +251,6 @@ async def analyze(
         raise HTTPException(status_code=400, detail="PDF file must be 4 MB or smaller.")
 
     resume_text = extract_pdf_text(pdf_bytes)
-    track_info = TRACKS[track]
     result = evaluate_with_gemini(resume_text, track_info["jd"])
 
     wants_intern = "Yes" if intern.lower() in ("on", "true", "yes", "1") else "No"

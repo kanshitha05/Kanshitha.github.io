@@ -1,12 +1,16 @@
 (function () {
   const TRACK_SKILLS = {
     "data-analytics-ai": "Excel, SQL, Power BI, Python (Pandas/NumPy), Gemini API, Prompt Engineering, Git/GitHub",
-    "fde-intern": "Python, FastAPI/REST APIs, SQL & Data Pipelines, Gemini/LLM APIs, Automation, Cloud Deployment"
+    "fde-intern": "Python, FastAPI/REST APIs, SQL & Data Pipelines, Gemini/LLM APIs, Automation, Cloud Deployment",
+    "custom": "Uses your own role title and job description (works for any stream)"
   };
 
   const $ = (id) => document.getElementById(id);
   const form = $("analyzeForm");
   const trackInput = $("trackInput");
+  const customRoleBox = $("customRoleBox");
+  const customRoleInput = $("customRoleInput");
+  const customJdInput = $("customJdInput");
   const fileInput = $("resumeInput");
   const dropzone = $("dropzone");
   const fileTitle = $("fileTitle");
@@ -22,6 +26,10 @@
 
   trackInput.addEventListener("change", () => {
     $("trackSkills").textContent = TRACK_SKILLS[trackInput.value] || "";
+    const isCustom = trackInput.value === "custom";
+    if (customRoleBox) customRoleBox.hidden = !isCustom;
+    if (customRoleInput) customRoleInput.required = isCustom;
+    if (customJdInput) customJdInput.required = isCustom;
   });
 
   function updateFile(file) {
