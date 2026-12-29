@@ -39,7 +39,7 @@ def sheet_call(payload: dict) -> dict:
     r.raise_for_status()
     data = r.json()
     if not data.get("ok"):
-        raise RuntimeError("Google Sheet rejected the request")
+        raise RuntimeError(f"Google Sheet rejected the request: {data.get('error', 'unknown')}")
     return data
 
 
